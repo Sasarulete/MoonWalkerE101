@@ -1,0 +1,325 @@
+/* registro.css - ESTILOS ESPECÍFICOS PARA REGISTRO */
+
+/* ============================================
+   RESET PARA PÁGINA DE REGISTRO
+   ============================================ */
+
+/* Ocultar TODOS los elementos del sintetizador */
+.piano-container,
+.top-controls,
+.visualizations-section,
+.filters-section,
+.oscillators-section,
+.effects-section,
+.hamburger-btn {
+  display: none !important;
+}
+
+/* ============================================
+   LAYOUT DE REGISTRO
+   ============================================ */
+
+/* Wrapper más estrecho y centrado */
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: 
+    linear-gradient(135deg, #000000 0%, #1a0005 100%),
+    radial-gradient(circle at 20% 50%, #33000f 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, #1a000a 0%, transparent 50%);
+  background-blend-mode: screen, normal, normal;
+  font-family: 'Rajdhani', sans-serif;
+  color: #ffffff;
+  padding: 20px;
+  overflow-x: hidden;
+}
+
+.wrapper {
+  width: 100%;
+  max-width: 500px;
+  padding: 40px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #1a1a1a 0%, #151515 100%);
+  border: 2px solid #2a2a2a;
+  box-shadow: 
+    0 10px 30px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  position: relative;
+}
+
+/* ============================================
+   HEADER DE REGISTRO
+   ============================================ */
+
+.synth-header {
+  text-align: center;
+  margin-bottom: 40px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #ff003c;
+  position: relative;
+}
+
+.synth-header h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 3rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #ff003c;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  text-shadow: 
+    0 0 10px rgba(255, 0, 60, 0.5),
+    0 0 20px rgba(255, 0, 60, 0.5);
+}
+
+.synth-subtitle {
+  font-size: 1.2rem;
+  color: #b3b3b3;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ============================================
+   FORMULARIO DE REGISTRO
+   ============================================ */
+
+.registro-form {
+  background: rgba(26, 26, 26, 0.7);
+  border-radius: 15px;
+  padding: 40px 30px;
+  border: 1px solid rgba(255, 0, 60, 0.2);
+  box-shadow: 
+    0 10px 30px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.form-group {
+  margin-bottom: 30px;
+}
+
+.form-group label {
+  display: block;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  color: #ff003c;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 15px 1px;
+  background: rgba(40, 40, 40, 0.8);
+  border: 2px solid #2a2a2a;
+  border-radius: 10px;
+  color: #ffffff;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.1rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #ff003c;
+  box-shadow: 0 0 20px rgba(255, 0, 60, 0.5);
+  background: rgba(50, 50, 50, 0.8);
+}
+
+.form-input::placeholder {
+  color: #666666;
+  opacity: 0.7;
+}
+
+/* ============================================
+   BOTÓN DE SUBMIT
+   ============================================ */
+
+.btn-submit {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(145deg, #cc0030, #ff003c);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-top: 10px;
+  box-shadow: 
+    0 5px 15px rgba(255, 0, 60, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-submit:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 
+    0 8px 25px rgba(255, 0, 60, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: linear-gradient(145deg, #ff003c, #ff3366);
+}
+
+.btn-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   LOADING SPINNER
+   ============================================ */
+
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #ff003c;
+  animation: spin 1s ease-in-out infinite;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================
+   LINK PARA LOGIN
+   ============================================ */
+
+.login-link {
+  margin-top: 25px;
+  text-align: center;
+  color: #b3b3b3;
+  font-size: 1rem;
+}
+
+.login-link a {
+  color: #ff003c;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.login-link a:hover {
+  text-shadow: 0 0 10px rgba(255, 0, 60, 0.5);
+}
+
+/* ============================================
+   MENSAJES DE ERROR
+   ============================================ */
+
+.error-message {
+  background: rgba(255, 51, 51, 0.1);
+  border: 1px solid #ff3333;
+  border-radius: 8px;
+  padding: 12px 15px;
+  margin-top: 15px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.9rem;
+  color: #ff3333;
+  text-align: center;
+  display: none;
+}
+
+.error-message.show {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   RESPONSIVE PARA REGISTRO
+   ============================================ */
+
+@media screen and (max-width: 768px) {
+  .wrapper {
+    padding: 20px !important;
+    margin: 10px;
+  }
+  
+  .synth-header h1 {
+    font-size: 2.2rem;
+  }
+  
+  .synth-subtitle {
+    font-size: 1rem;
+  }
+  
+  .registro-form {
+    padding: 30px 20px;
+  }
+  
+  .form-input {
+    padding: 14px 16px;
+    font-size: 1rem;
+  }
+  
+  .btn-submit {
+    padding: 16px;
+    font-size: 1.1rem;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .synth-header h1 {
+    font-size: 1.8rem;
+  }
+  
+  .synth-subtitle {
+    font-size: 0.9rem;
+  }
+  
+  .registro-form {
+    padding: 25px 15px;
+  }
+  
+  .btn-submit {
+    padding: 15px;
+    font-size: 1rem;
+  }
+}
+
+/* Añade esto al final de registro.css */
+
+/* Centrar placeholder */
+.form-input::placeholder {
+  text-align: center; /* Esto centra el placeholder */
+  color: #666666;
+  opacity: 0.7;
+}
+
+/* Si quieres alinear también el texto que escribe el usuario */
+.form-input {
+  text-align: center; /* Esto centra el texto también */
+  width: 100%;
+  padding: 12px 1px;
+  /* ... resto de propiedades ... */
+}
+
+/* O si solo quieres centrar el placeholder pero el texto a la izquierda: */
+.form-input::placeholder {
+  text-align: center;
+}
+
+.form-input {
+  text-align: left; /* Esto deja el texto del usuario a la izquierda */
+}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro - Moon101</title>
+  <!-- SOLO este CSS, NO el de style.css -->
+  <link rel="stylesheet" href="registro.css">
+</head>
+<body>
+  <div class="wrapper">
+    <div class="synth-header">
+      <h1>MW<span style="color: #ff003c">101</span></h1>
+      <div class="synth-subtitle">ACCEDE AL SINTETIZADOR </div>
+    </div>
+
+    <form id="registroForm" class="registro-form">
+      <div class="form-group">
+        <label for="email">CORREO ELECTRÓNICO</label>
+        <input type="email" id="email" class="form-input" placeholder="tu@email.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="username">NOMBRE DE USUARIO</label>
+        <input type="text" id="username" class="form-input" placeholder="Elige tu nombre" required minlength="3">
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <span id="btnText">ENTRAR</span>
+        <div class="loading" id="loadingSpinner" style="display: none;"></div>
+      </button>
+
+      <div class="login-link">
+ 
+      </div>
+    </form>
+  </div>
+
+  <!-- Firebase (TU CÓDIGO ORIGINAL) -->
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+  import { 
+    getAuth, 
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    updateProfile
+  } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+  import { 
+    getFirestore, 
+    doc, 
+    setDoc 
+  } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBpBax9bM-F7QM70pAjz4kOD3aBzudzbKg",
+    authDomain: "moonwalker-a5ee4.firebaseapp.com",
+    projectId: "moonwalker-a5ee4",
+    storageBucket: "moonwalker-a5ee4.firebasestorage.app",
+    messagingSenderId: "119602272438",
+    appId: "1:119602272438:web:793a303e7bbd4f31e3ee17"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const form = document.getElementById("registroForm");
+  const submitBtn = document.getElementById("submitBtn");
+  const btnText = document.getElementById("btnText");
+  const loadingSpinner = document.getElementById("loadingSpinner");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById("email").value;
+    const username = document.getElementById("username").value;
+    const password = "123456";
+
+    submitBtn.disabled = true;
+    btnText.textContent = "PROCESANDO...";
+    loadingSpinner.style.display = "inline-block";
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      await updateProfile(user, { displayName: username });
+
+      await setDoc(doc(db, "users", user.uid), {
+        email: email,
+        username: username,
+        createdAt: new Date()
+      });
+
+      window.location.href = "index.html";
+
+    } catch (error) {
+      if (error.code === "auth/email-already-in-use") {
+        try {
+          const userCredential = await signInWithEmailAndPassword(auth, email, password);
+          window.location.href = "index.html";
+        } catch (loginError) {
+          alert("Error: " + loginError.message);
+        }
+      } else {
+        alert("Error: " + error.message);
+      }
+    } finally {
+      submitBtn.disabled = false;
+      btnText.textContent = "ENTRAR AL SINTE";
+      loadingSpinner.style.display = "none";
+    }
+  });
+  </script>
+</body>
+</html>
