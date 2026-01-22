@@ -50,6 +50,21 @@
     setDoc 
   } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 
+    function isValidEmail(email) {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  return emailRegex.test(email);
+}
+
+    if (!isValidEmail(email)) {
+  alert("Correo no válido. Usa algo tipo nombre@dominio.com");
+  return;
+}
+
+if (username.length < 3) {
+  alert("El username es muy corto");
+  return;
+}
+
   const firebaseConfig = {
     apiKey: "AIzaSyBpBax9bM-F7QM70pAjz4kOD3aBzudzbKg",
     authDomain: "moonwalker-a5ee4.firebaseapp.com",
