@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <title>Registro - Moon101</title>
-  <!-- SOLO este CSS, NO el de style.css -->
   <link rel="stylesheet" href="registro.css">
 </head>
 <body>
@@ -17,6 +16,7 @@
       <div class="form-group">
         <label for="email">CORREO ELECTRÓNICO</label>
         <input type="email" id="email" class="form-input" placeholder="tu@email.com" required>
+        <div class="error-email" id="emailError" style="display:none; color:#ff003c; font-size:12px; margin-top:5px;"></div>
       </div>
 
       <div class="form-group">
@@ -29,41 +29,46 @@
         <div class="loading" id="loadingSpinner" style="display: none;"></div>
       </button>
 
+      <!-- Mensaje de verificación -->
+      <div id="verificationMessage" style="display:none; margin-top:20px; padding:15px; background:rgba(255,0,60,0.1); border-radius:8px;">
+        <h3 style="color:#ff003c; margin-bottom:10px;">¡VERIFICA TU CORREO!</h3>
+        <p>Hemos enviado un enlace de verificación a tu correo.</p>
+        <p>Revisa tu bandeja de entrada (y spam) y haz clic en el enlace.</p>
+        <button type="button" id="resendVerificationBtn" style="margin-top:10px; padding:8px 15px; background:#ff003c; color:white; border:none; border-radius:4px; cursor:pointer;">
+          Reenviar email de verificación
+        </button>
+        <button type="button" id="checkVerificationBtn" style="margin-top:10px; margin-left:10px; padding:8px 15px; background:#00ff9d; color:black; border:none; border-radius:4px; cursor:pointer;">
+          Ya verifiqué mi correo
+        </button>
+      </div>
+
       <div class="login-link">
- 
+        <!-- Mantener vacío si no necesitas enlace -->
       </div>
     </form>
   </div>
 
-  <!-- Firebase (TU CÓDIGO ORIGINAL) -->
+  <!-- Firebase con verificación de email -->
   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
   import { 
     getAuth, 
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
-    updateProfile
+    updateProfile,
+    sendEmailVerification,
+    sendSignInLinkToEmail,
+    isSignInWithEmailLink,
+    signInWithEmailLink,
+    onAuthStateChanged,
+    reload,
+    fetchSignInMethodsForEmail
   } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
   import { 
     getFirestore, 
     doc, 
     setDoc 
   } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
-
-    function isValidEmail(email) {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  return emailRegex.test(email);
-}
-
-    if (!isValidEmail(email)) {
-  alert("Correo no válido. Usa algo tipo nombre@dominio.com");
-  return;
-}
-
-if (username.length < 3) {
-  alert("El username es muy corto");
-  return;
-}
 
   const firebaseConfig = {
     apiKey: "AIzaSyBpBax9bM-F7QM70pAjz4kOD3aBzudzbKg",
@@ -78,46 +83,143 @@ if (username.length < 3) {
   const auth = getAuth(app);
   const db = getFirestore(app);
 
+  // Configurar idioma para los emails de Firebase
+  auth.languageCode = 'es';
+
   const form = document.getElementById("registroForm");
   const submitBtn = document.getElementById("submitBtn");
   const btnText = document.getElementById("btnText");
   const loadingSpinner = document.getElementById("loadingSpinner");
+  const verificationMessage = document.getElementById("verificationMessage");
+  const resendVerificationBtn = document.getElementById("resendVerificationBtn");
+  const checkVerificationBtn = document.getElementById("checkVerificationBtn");
+  const emailError = document.getElementById("emailError");
+
+  // Validación de email más estricta
+  function isValidEmail(email) {
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return emailRegex.test(email);
+  }
+
+  // Función para verificar dominio de email común
+  function isCommonEmailDomain(email) {
+    const commonDomains = [
+      'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com',
+      'live.com', 'icloud.com', 'me.com', 'aol.com', 'protonmail.com',
+      'yandex.com', 'mail.com', 'zoho.com', 'gmx.com'
+    ];
+    
+    const domain = email.split('@')[1];
+    return commonDomains.includes(domain.toLowerCase());
+  }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const email = document.getElementById("email").value;
-    const username = document.getElementById("username").value;
-    const password = "123456";
+    const email = document.getElementById("email").value.trim();
+    const username = document.getElementById("username").value.trim();
+    const password = "123456"; // Contraseña por defecto
+
+    // Resetear mensajes de error
+    emailError.style.display = "none";
+    emailError.textContent = "";
+
+    // Validación básica
+    if (!isValidEmail(email)) {
+      emailError.textContent = "Correo no válido. Usa formato: nombre@dominio.com";
+      emailError.style.display = "block";
+      return;
+    }
+
+    // Validación de dominio común
+    if (!isCommonEmailDomain(email)) {
+      // Preguntar si está seguro (opcional)
+      const confirmUncommon = confirm(
+        `¿Estás seguro de que "${email.split('@')[1]}" es un dominio de correo válido?\n\n` +
+        `Si es un correo temporal o no existe, no podrás verificar tu cuenta.`
+      );
+      if (!confirmUncommon) {
+        return;
+      }
+    }
+
+    if (username.length < 3) {
+      alert("El nombre de usuario debe tener al menos 3 caracteres");
+      return;
+    }
 
     submitBtn.disabled = true;
     btnText.textContent = "PROCESANDO...";
     loadingSpinner.style.display = "inline-block";
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-
-      await updateProfile(user, { displayName: username });
-
-      await setDoc(doc(db, "users", user.uid), {
-        email: email,
-        username: username,
-        createdAt: new Date()
-      });
-
-      window.location.href = "index.html";
-
-    } catch (error) {
-      if (error.code === "auth/email-already-in-use") {
-        try {
-          const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      // Primero verificar si el usuario ya existe
+      const signInMethods = await fetchSignInMethodsForEmail(auth, email);
+      
+      if (signInMethods.length > 0) {
+        // Usuario existe, intentar login
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        
+        // Verificar si el correo está confirmado
+        await user.reload();
+        
+        if (user.emailVerified) {
+          // Email verificado, permitir acceso
           window.location.href = "index.html";
-        } catch (loginError) {
-          alert("Error: " + loginError.message);
+        } else {
+          // Email no verificado, mostrar mensaje
+          form.style.display = "none";
+          verificationMessage.style.display = "block";
+          
+          // Guardar el usuario actual
+          window.currentUser = user;
+          
+          alert("Tu correo no ha sido verificado. Por favor verifícalo primero.");
         }
       } else {
-        alert("Error: " + error.message);
+        // Usuario no existe, crear nuevo
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        
+        // Actualizar perfil con username
+        await updateProfile(user, { displayName: username });
+        
+        // Enviar email de verificación
+        await sendEmailVerification(user);
+        
+        // Guardar en Firestore
+        await setDoc(doc(db, "users", user.uid), {
+          email: email,
+          username: username,
+          emailVerified: false,
+          createdAt: new Date(),
+          lastLogin: new Date()
+        });
+        
+        // Ocultar formulario y mostrar mensaje de verificación
+        form.style.display = "none";
+        verificationMessage.style.display = "block";
+        window.currentUser = user;
+        
+        alert("¡Registro exitoso! Hemos enviado un email de verificación a tu correo. " +
+              "Por favor revisa tu bandeja de entrada y haz clic en el enlace para verificar tu cuenta.");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      
+      if (error.code === "auth/email-already-in-use") {
+        emailError.textContent = "Este correo ya está registrado. Por favor inicia sesión.";
+        emailError.style.display = "block";
+      } else if (error.code === "auth/invalid-email") {
+        emailError.textContent = "El correo electrónico no es válido.";
+        emailError.style.display = "block";
+      } else if (error.code === "auth/operation-not-allowed") {
+        emailError.textContent = "El registro con email/contraseña no está habilitado.";
+        emailError.style.display = "block";
+      } else {
+        emailError.textContent = "Error: " + error.message;
+        emailError.style.display = "block";
       }
     } finally {
       submitBtn.disabled = false;
@@ -125,6 +227,64 @@ if (username.length < 3) {
       loadingSpinner.style.display = "none";
     }
   });
+
+  // Función para reenviar email de verificación
+  if (resendVerificationBtn) {
+    resendVerificationBtn.addEventListener("click", async () => {
+      if (!window.currentUser) {
+        alert("No hay usuario para reenviar verificación");
+        return;
+      }
+      
+      try {
+        await sendEmailVerification(window.currentUser);
+        alert("¡Email de verificación reenviado! Revisa tu bandeja de entrada.");
+      } catch (error) {
+        alert("Error al reenviar email: " + error.message);
+      }
+    });
+  }
+
+  // Función para verificar si el correo ya fue confirmado
+  if (checkVerificationBtn) {
+    checkVerificationBtn.addEventListener("click", async () => {
+      if (!window.currentUser) {
+        alert("No hay usuario para verificar");
+        return;
+      }
+      
+      try {
+        // Recargar datos del usuario para obtener estado actualizado
+        await window.currentUser.reload();
+        
+        if (window.currentUser.emailVerified) {
+          // Actualizar en Firestore que el correo está verificado
+          await setDoc(doc(db, "users", window.currentUser.uid), {
+            emailVerified: true,
+            lastLogin: new Date()
+          }, { merge: true });
+          
+          alert("¡Correo verificado exitosamente! Redirigiendo al sintetizador...");
+          window.location.href = "index.html";
+        } else {
+          alert("Tu correo aún no ha sido verificado. Por favor revisa tu bandeja de entrada.");
+        }
+      } catch (error) {
+        alert("Error al verificar: " + error.message);
+      }
+    });
+  }
+
+  // Verificar si ya estamos en un enlace de verificación
+  if (isSignInWithEmailLink(auth, window.location.href)) {
+    try {
+      const result = await signInWithEmailLink(auth, email, window.location.href);
+      alert("¡Email verificado exitosamente!");
+      window.location.href = "index.html";
+    } catch (error) {
+      alert("Error al verificar email: " + error.message);
+    }
+  }
   </script>
 </body>
 </html>
