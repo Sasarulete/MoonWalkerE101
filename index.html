@@ -432,34 +432,50 @@
      BARRA DE USUARIO - SOLO UNA VEZ AL FINAL
      ============================================ -->
 <!-- Barra de usuario -->
+<!-- ============================================
+     BARRA DE USUARIO - VERSIÓN NUCLEAR (SIEMPRE VISIBLE)
+     ============================================ -->
 <div id="userBar" style="
-  display: block !important;  /* <- FORZAR a mostrar */
-  position: fixed;
-  top: 10px;
-  left: 10px;
-  background: rgba(255, 0, 60, 0.9) !important;  /* <- Color FUERTE */
-  padding: 15px !important;
-  border-radius: 8px;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  background: linear-gradient(90deg, #ff003c, #8b0000) !important;
+  padding: 10px 20px !important;
   color: white !important;
-  font-family: 'Courier New', monospace;
-  font-size: 16px !important;
-  z-index: 9999 !important;
-  border: 3px solid yellow !important;  /* <- Borde llamativo */
+  font-family: 'Courier New', monospace !important;
+  font-size: 14px !important;
+  z-index: 2147483647 !important; /* Máximo z-index posible */
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+  border-bottom: 3px solid yellow !important;
 ">
-  <div id="welcomeText" style="margin-bottom: 10px; font-weight: bold;">DEBUG</div>
+  <div id="welcomeText" style="font-weight: bold; margin: 0;">
+    MOONWALKER 101
+  </div>
   <button id="logoutBtn" style="
-    padding: 10px 20px !important;
+    padding: 8px 16px !important;
     border: 2px solid white !important;
-    background: black !important;
+    background: rgba(0,0,0,0.7) !important;
     color: white !important;
-    border-radius: 5px;
-    cursor: pointer;
-    font-size: 14px !important;
-    font-weight: bold;
+    border-radius: 4px !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+    font-weight: bold !important;
+    transition: all 0.3s !important;
   ">
-    🔓 CERRAR SESIÓN
+    🚪 SALIR
   </button>
 </div>
+
+<!-- Añade espacio para que el piano no quede tapado -->
+<style>
+  .wrapper {
+    margin-top: 60px !important; /* Espacio para la barra */
+  }
+</style>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
