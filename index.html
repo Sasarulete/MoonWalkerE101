@@ -428,37 +428,15 @@
       </div>
     </div>
 
-    <div id="userBar" style="display:none; position: fixed; top: 10px; left: 10px;">
-  <span id="welcomeText"></span>
-  <br>
-  <button id="logoutBtn">Logout</button>
+<!-- ============================================
+     BARRA DE USUARIO - SOLO UNA VEZ AL FINAL
+     ============================================ -->
+<!-- Barra de usuario -->
+<div id="userBar" style="...">
+  <!-- (tus estilos) -->
 </div>
 
-<!-- USER BAR -->
-<div id="userBar" style="
-  display: none;
-  position: fixed;
-  top: 10px;
-  left: 10px;
-  background: rgba(0,0,0,0.6);
-  padding: 10px 14px;
-  border-radius: 8px;
-  color: white;
-  font-family: sans-serif;
-  z-index: 9999;
-">
-  <div id="welcomeText">Bienvenido</div>
-  <button id="logoutBtn" style="
-    margin-top: 6px;
-    padding: 4px 10px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-  ">
-    Logout
-  </button>
-</div>
-
+<!-- Script de Firebase -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
   import {
@@ -466,12 +444,6 @@
     onAuthStateChanged,
     signOut
   } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
-  import { 
-  getFirestore, 
-  doc, 
-  getDoc 
-} from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
-
 
   const firebaseConfig = {
     apiKey: "AIzaSyBpBax9bM-F7QM70pAjz4kOD3aBzudzbKg",
@@ -479,36 +451,69 @@
     projectId: "moonwalker-a5ee4",
     storageBucket: "moonwalker-a5ee4.firebasestorage.app",
     messagingSenderId: "119602272438",
-    appId: "1:119602272438:web:793a303e7bbd4f31e3ee17"
+    appId: "1:119602278:web:793a303e7bbd4f31e3ee17"
   };
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   
+  // Elementos de la barra flotante
+  const userBar = document.getElementById("userBar");
+  const welcomeText = document.getElementById("welcomeText");
+  const logoutBtn = document.getElementById("logoutBtn");
+  
+  // Elementos del menú móvil (SI LOS AÑADISTE)
+  const mobileWelcomeText = document.getElementById("mobileWelcomeText");
+  const mobileLogoutBtn = document.getElementById("mobileLogoutBtn");
 
-const userBar = document.getElementById("userBar");
-const welcomeText = document.getElementById("welcomeText");
+  // Verificar sesión
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      // NO hay usuario → redirigir a login
+      window.location.href = "login.html";
+    } else {
+      // SI hay usuario → mostrar bienvenida
+      const username = user.displayName || user.email || "Usuario";
+      
+      // Barra flotante
+      if (welcomeText) welcomeText.textContent = `Hola, ${username}`;
+      if (userBar) userBar.style.display = "block";
+      
+      // Menú móvil (si existe)
+      if (mobileWelcomeText) {
+        mobileWelcomeText.textContent = `Conectado como: ${username}`;
+      }
+      
+      // Verificar email
+      if (!user.emailVerified) {
+        console.log("⚠️ Email no verificado");
+      }
+    }
+  });
 
-onAuthStateChanged(auth, (user) => {
-  if (!user) {
-    // No hay sesión → volver al registro
-    window.location.href = "registro.html";
-  } else {
-    // Usuario logueado
-    const username = user.displayName || "Usuario";
-    welcomeText.textContent = `Bienvenido ${username}`;
-    userBar.style.display = "block";
+  // Logout en barra flotante
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        window.location.href = "login.html";
+      } catch (error) {
+        alert("Error al cerrar sesión: " + error.message);
+      }
+    });
   }
-});
 
-const logoutBtn = document.getElementById("logoutBtn");
-
-logoutBtn.addEventListener("click", async () => {
-  await signOut(auth);
-  window.location.href = "registro.html";
-});
-
-
+  // Logout en menú móvil (si existe)
+  if (mobileLogoutBtn) {
+    mobileLogoutBtn.addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        window.location.href = "login.html";
+      } catch (error) {
+        alert("Error al cerrar sesión: " + error.message);
+      }
+    });
+  }
 </script>
 
 
