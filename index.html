@@ -436,7 +436,6 @@
   <!-- (tus estilos) -->
 </div>
 
-<!-- Script de Firebase -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
   import {
@@ -451,69 +450,74 @@
     projectId: "moonwalker-a5ee4",
     storageBucket: "moonwalker-a5ee4.firebasestorage.app",
     messagingSenderId: "119602272438",
-    appId: "1:119602278:web:793a303e7bbd4f31e3ee17"
+    appId: "1:119602272438:web:793a303e7bbd4f31e3ee17"
   };
+
+  console.log("🔥 Firebase config cargada");
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   
-  // Elementos de la barra flotante
+  console.log("✅ Firebase inicializado");
+  console.log("🔍 Buscando elementos DOM...");
+
   const userBar = document.getElementById("userBar");
   const welcomeText = document.getElementById("welcomeText");
   const logoutBtn = document.getElementById("logoutBtn");
-  
-  // Elementos del menú móvil (SI LOS AÑADISTE)
-  const mobileWelcomeText = document.getElementById("mobileWelcomeText");
-  const mobileLogoutBtn = document.getElementById("mobileLogoutBtn");
+
+  console.log("userBar encontrado?", !!userBar);
+  console.log("welcomeText encontrado?", !!welcomeText);
+  console.log("logoutBtn encontrado?", !!logoutBtn);
+
+  if (!userBar) console.error("❌ ERROR: No se encontró #userBar");
+  if (!logoutBtn) console.error("❌ ERROR: No se encontró #logoutBtn");
 
   // Verificar sesión
   onAuthStateChanged(auth, (user) => {
+    console.log("🔐 Estado de autenticación:", user ? "Sí hay usuario" : "NO hay usuario");
+    
     if (!user) {
-      // NO hay usuario → redirigir a login
+      console.log("🚫 No hay usuario, redirigiendo a login...");
       window.location.href = "login.html";
     } else {
-      // SI hay usuario → mostrar bienvenida
+      console.log("👤 Usuario encontrado:", user.email);
       const username = user.displayName || user.email || "Usuario";
       
-      // Barra flotante
-      if (welcomeText) welcomeText.textContent = `Hola, ${username}`;
-      if (userBar) userBar.style.display = "block";
-      
-      // Menú móvil (si existe)
-      if (mobileWelcomeText) {
-        mobileWelcomeText.textContent = `Conectado como: ${username}`;
+      if (welcomeText) {
+        welcomeText.textContent = `Hola, ${username}`;
+        console.log("✅ Texto de bienvenida actualizado");
       }
       
-      // Verificar email
-      if (!user.emailVerified) {
-        console.log("⚠️ Email no verificado");
+      if (userBar) {
+        userBar.style.display = "block";
+        console.log("✅ Barra de usuario mostrada");
+      } else {
+        console.error("❌ userBar es null!");
       }
+      
+      console.log("🎵 Sintetizador listo para usar");
     }
   });
 
-  // Logout en barra flotante
+  // Logout
   if (logoutBtn) {
+    console.log("✅ Botón logout encontrado, añadiendo evento...");
     logoutBtn.addEventListener("click", async () => {
+      console.log("🔄 Cerrando sesión...");
       try {
         await signOut(auth);
+        console.log("✅ Sesión cerrada, redirigiendo...");
         window.location.href = "login.html";
       } catch (error) {
+        console.error("❌ Error al cerrar sesión:", error);
         alert("Error al cerrar sesión: " + error.message);
       }
     });
+  } else {
+    console.error("❌ CRÍTICO: No se pudo encontrar el botón de logout");
   }
 
-  // Logout en menú móvil (si existe)
-  if (mobileLogoutBtn) {
-    mobileLogoutBtn.addEventListener("click", async () => {
-      try {
-        await signOut(auth);
-        window.location.href = "login.html";
-      } catch (error) {
-        alert("Error al cerrar sesión: " + error.message);
-      }
-    });
-  }
+  console.log("🎯 Script de Firebase cargado completamente");
 </script>
 
 
