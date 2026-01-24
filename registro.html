@@ -10,7 +10,7 @@
   <div class="wrapper">
     <div class="synth-header">
       <h1>MW<span style="color: #ff003c">101</span></h1>
-      <div class="synth-subtitle">ACCEDE AL SINTETIZADOR </div>
+      <div class="synth-subtitle">ACCEDE AL SINTETIZADOR</div>
     </div>
 
     <form id="registroForm" class="registro-form">
@@ -24,30 +24,39 @@
         <input type="text" id="username" class="form-input" placeholder="Elige tu nombre" required minlength="3">
       </div>
 
+      <!-- Añade este campo para contraseña -->
+      <div class="form-group">
+        <label for="password">CONTRASEÑA</label>
+        <input type="password" id="password" class="form-input" placeholder="Mínimo 6 caracteres" required minlength="6">
+      </div>
+
       <button type="submit" class="btn-submit" id="submitBtn">
-        <span id="btnText">ENTRAR</span>
+        <span id="btnText">ENTRAR AL SINTE</span>
         <div class="loading" id="loadingSpinner" style="display: none;"></div>
       </button>
 
+      <!-- Añade este enlace para usuarios existentes -->
       <div class="login-link">
- 
+        <p>¿Ya tienes cuenta? <a href="login.html">Inicia sesión aquí</a></p>
       </div>
     </form>
   </div>
 
-  <!-- Firebase (TU CÓDIGO ORIGINAL) -->
+  <!-- Firebase (CÓDIGO MODIFICADO) -->
   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
   import { 
     getAuth, 
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
-    updateProfile
+    updateProfile,
+    sendEmailVerification
   } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
   import { 
     getFirestore, 
     doc, 
-    setDoc 
+    setDoc,
+    getDoc
   } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -73,35 +82,51 @@
 
     const email = document.getElementById("email").value;
     const username = document.getElementById("username").value;
-    const password = "123456";
+    const password = document.getElementById("password").value; // Ahora viene del formulario
 
     submitBtn.disabled = true;
     btnText.textContent = "PROCESANDO...";
     loadingSpinner.style.display = "inline-block";
 
     try {
+      // PRIMERO intentamos registrar al usuario NUEVO
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
+      // Actualizar perfil con el nombre de usuario
       await updateProfile(user, { displayName: username });
 
+      // Enviar email de verificación
+      await sendEmailVerification(user);
+
+      // Guardar datos adicionales en Firestore
       await setDoc(doc(db, "users", user.uid), {
         email: email,
         username: username,
-        createdAt: new Date()
+        createdAt: new Date(),
+        emailVerified: false
       });
 
-      window.location.href = "index.html";
+      // Mostrar mensaje de verificación
+      alert("¡Registro exitoso! Se ha enviado un email de verificación a " + email + ". Por favor, verifica tu correo antes de iniciar sesión.");
+      
+      // Redirigir a página de login
+      window.location.href = "login.html";
 
     } catch (error) {
+      console.log("Error código:", error.code);
+      
+      // Si el correo YA EXISTE, redirigir a login
       if (error.code === "auth/email-already-in-use") {
-        try {
-          const userCredential = await signInWithEmailAndPassword(auth, email, password);
-          window.location.href = "index.html";
-        } catch (loginError) {
-          alert("Error: " + loginError.message);
-        }
-      } else {
+        alert("Este correo ya está registrado. Serás redirigido para iniciar sesión.");
+        window.location.href = "login.html?email=" + encodeURIComponent(email);
+      } 
+      // Si el usuario necesita verificar email
+      else if (error.code === "auth/requires-recent-login") {
+        alert("Por favor, verifica tu email primero o inicia sesión de nuevo.");
+        window.location.href = "login.html?email=" + encodeURIComponent(email);
+      }
+      else {
         alert("Error: " + error.message);
       }
     } finally {
