@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Iniciar Sesión - Moon101</title>
+  <link rel="stylesheet" href="registro.css">
+</head>
+<body>
+  <div class="wrapper">
+    <div class="synth-header">
+      <h1>MW<span style="color: #ff003c">101</span></h1>
+      <div class="synth-subtitle">INICIAR SESIÓN</div>
+    </div>
+
+    <form id="loginForm" class="registro-form">
+      <div class="form-group">
+        <label for="email">CORREO ELECTRÓNICO</label>
+        <input type="email" id="email" class="form-input" placeholder="tu@email.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">CONTRASEÑA</label>
+        <input type="password" id="password" class="form-input" placeholder="Tu contraseña" required>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <span id="btnText">INICIAR SESIÓN</span>
+        <div class="loading" id="loadingSpinner" style="display: none;"></div>
+      </button>
+
+      <div class="login-link">
+        <p>¿No tienes cuenta? <a href="registro.html">Regístrate aquí</a></p>
+        <p><a href="#" id="resetPassword">¿Olvidaste tu contraseña?</a></p>
+      </div>
+    </form>
+  </div>
+
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+  import { 
+    getAuth, 
+    signInWithEmailAndPassword,
+    sendPasswordResetEmail
+  } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBpBax9bM-F7QM70pAjz4kOD3aBzudzbKg",
+    authDomain: "moonwalker-a5ee4.firebaseapp.com",
+    projectId: "moonwalker-a5ee4",
+    storageBucket: "moonwalker-a5ee4.firebasestorage.app",
+    messagingSenderId: "119602272438",
+    appId: "1:119602272438:web:793a303e7bbd4f31e3ee17"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // Obtener email de la URL si existe (viene de registro.html)
+  const urlParams = new URLSearchParams(window.location.search);
+  const emailFromUrl = urlParams.get('email');
+  if (emailFromUrl) {
+    document.getElementById('email').value = emailFromUrl;
+  }
+
+  const form = document.getElementById("loginForm");
+  const submitBtn = document.getElementById("submitBtn");
+  const btnText = document.getElementById("btnText");
+  const loadingSpinner = document.getElementById("loadingSpinner");
+  const resetPasswordLink = document.getElementById("resetPassword");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    submitBtn.disabled = true;
+    btnText.textContent = "INICIANDO SESIÓN...";
+    loadingSpinner.style.display = "inline-block";
+
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      // Verificar si el email está confirmado
+      if (!user.emailVerified) {
+        alert("Por favor, verifica tu correo electrónico antes de iniciar sesión. Revisa tu bandeja de entrada.");
+        await auth.signOut();
+      } else {
+        // Redirigir al sintetizador
+        window.location.href = "index.html";
+      }
+    } catch (error) {
+      if (error.code === "auth/user-not-found") {
+        alert("Usuario no encontrado. Regístrate primero.");
+        window.location.href = "registro.html?email=" + encodeURIComponent(email);
+      } else if (error.code === "auth/wrong-password") {
+        alert("Contraseña incorrecta. Intenta de nuevo.");
+      } else if (error.code === "auth/invalid-credential") {
+        alert("Credenciales inválidas. Verifica tu correo y contraseña.");
+      } else {
+        alert("Error al iniciar sesión: " + error.message);
+      }
+    } finally {
+      submitBtn.disabled = false;
+      btnText.textContent = "INICIAR SESIÓN";
+      loadingSpinner.style.display = "none";
+    }
+  });
+
+  // Recuperación de contraseña
+  resetPasswordLink.addEventListener("click", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value || prompt("Ingresa tu correo electrónico:");
+    
+    if (email) {
+      try {
+        await sendPasswordResetEmail(auth, email);
+        alert("Se ha enviado un enlace para restablecer tu contraseña a " + email);
+      } catch (error) {
+        alert("Error: " + error.message);
+      }
+    }
+  });
+  </script>
+</body>
+</html>
