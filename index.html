@@ -429,54 +429,190 @@
     </div>
 
 <!-- ============================================
-     BARRA DE USUARIO - SOLO UNA VEZ AL FINAL
+     BARRA DE USUARIO - ESTILO SYNTH COMPATIBLE
      ============================================ -->
-<!-- Barra de usuario -->
-<!-- ============================================
-     BARRA DE USUARIO - VERSIÓN NUCLEAR (SIEMPRE VISIBLE)
-     ============================================ -->
-<div id="userBar" style="
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  background: linear-gradient(90deg, #ff003c, #8b0000) !important;
-  padding: 10px 20px !important;
-  color: white !important;
-  font-family: 'Courier New', monospace !important;
-  font-size: 14px !important;
-  z-index: 2147483647 !important; /* Máximo z-index posible */
-  display: flex !important;
-  justify-content: space-between !important;
-  align-items: center !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
-  border-bottom: 3px solid yellow !important;
-">
-  <div id="welcomeText" style="font-weight: bold; margin: 0;">
-    MOONWALKER 101
+<div id="userBar" class="synth-user-bar">
+  <div id="welcomeText" class="user-welcome">
+    <span id="userDisplayName">Cargando...</span>
   </div>
-  <button id="logoutBtn" style="
-    padding: 8px 16px !important;
-    border: 2px solid white !important;
-    background: rgba(0,0,0,0.7) !important;
-    color: white !important;
-    border-radius: 4px !important;
-    cursor: pointer !important;
-    font-family: inherit !important;
-    font-weight: bold !important;
-    transition: all 0.3s !important;
-  ">
+  <button id="logoutBtn" class="synth-button">
     🚪 SALIR
   </button>
 </div>
 
-<!-- Añade espacio para que el piano no quede tapado -->
+<!-- ============================================
+     AÑADE estos estilos al FINAL de registro.css
+     ============================================ -->
 <style>
-  .wrapper {
-    margin-top: 60px !important; /* Espacio para la barra */
+  /* Barra de usuario estilo synth */
+  .synth-user-bar {
+    display: none;
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: linear-gradient(145deg, #1a1a1a 0%, #151515 100%);
+    padding: 15px 20px;
+    border-radius: 12px;
+    color: var(--text-primary);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9rem;
+    z-index: 9999;
+    border: 2px solid var(--panel-border);
+    box-shadow: 
+      0 8px 25px rgba(0, 0, 0, 0.8),
+      0 0 0 1px rgba(255, 0, 60, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    min-width: 220px;
+    max-width: 280px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: slideInLeft 0.4s ease-out;
+  }
+
+  @keyframes slideInLeft {
+    from {
+      opacity: 0;
+      transform: translateX(-30px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+  }
+
+  .synth-user-bar.show {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .user-welcome {
+    color: var(--neon-red);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    text-shadow: 
+      0 0 10px var(--neon-red-glow),
+      0 0 20px var(--neon-red-glow);
+    text-align: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 0, 60, 0.2);
+    margin-bottom: 5px;
+  }
+
+  #userDisplayName {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .synth-button {
+    padding: 10px 16px;
+    background: linear-gradient(145deg, var(--control-bg), #252525);
+    border: 2px solid var(--panel-border);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    width: 100%;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    box-shadow: 
+      0 4px 12px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .synth-button:hover {
+    background: linear-gradient(145deg, #252525, #1a1a1a);
+    border-color: var(--neon-red);
+    color: var(--neon-red);
+    box-shadow: 
+      0 6px 20px rgba(255, 0, 60, 0.4),
+      0 0 15px var(--neon-red-glow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+  }
+
+  .synth-button:active {
+    transform: translateY(1px);
+    box-shadow: 
+      0 2px 8px rgba(255, 0, 60, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .synth-button::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(145deg, 
+      var(--neon-red) 0%, 
+      transparent 30%, 
+      transparent 70%, 
+      var(--neon-red) 100%);
+    border-radius: 10px;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .synth-button:hover::before {
+    opacity: 0.3;
+  }
+
+  /* Responsive */
+  @media screen and (max-width: 768px) {
+    .synth-user-bar {
+      top: 15px;
+      left: 15px;
+      right: auto;
+      min-width: 200px;
+      max-width: 250px;
+      padding: 12px 16px;
+      font-size: 0.8rem;
+    }
+    
+    .user-welcome {
+      font-size: 0.8rem;
+    }
+    
+    .synth-button {
+      padding: 8px 14px;
+      font-size: 0.8rem;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .synth-user-bar {
+      top: 10px;
+      left: 10px;
+      min-width: 180px;
+      max-width: 220px;
+      padding: 10px 14px;
+    }
+    
+    .user-welcome {
+      font-size: 0.75rem;
+    }
+    
+    .synth-button {
+      padding: 7px 12px;
+      font-size: 0.75rem;
+    }
   }
 </style>
 
+<!-- ============================================
+     SCRIPT DE FIREBASE - VERSIÓN MEJORADA
+     ============================================ -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
   import {
@@ -494,71 +630,77 @@
     appId: "1:119602272438:web:793a303e7bbd4f31e3ee17"
   };
 
-  console.log("🔥 Firebase config cargada");
-
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  
-  console.log("✅ Firebase inicializado");
-  console.log("🔍 Buscando elementos DOM...");
-
   const userBar = document.getElementById("userBar");
-  const welcomeText = document.getElementById("welcomeText");
+  const userDisplayName = document.getElementById("userDisplayName");
   const logoutBtn = document.getElementById("logoutBtn");
 
-  console.log("userBar encontrado?", !!userBar);
-  console.log("welcomeText encontrado?", !!welcomeText);
-  console.log("logoutBtn encontrado?", !!logoutBtn);
-
-  if (!userBar) console.error("❌ ERROR: No se encontró #userBar");
-  if (!logoutBtn) console.error("❌ ERROR: No se encontró #logoutBtn");
+  // Mostrar feedback de carga
+  userBar.style.display = "flex";
+  userDisplayName.textContent = "Conectando...";
 
   // Verificar sesión
   onAuthStateChanged(auth, (user) => {
-    console.log("🔐 Estado de autenticación:", user ? "Sí hay usuario" : "NO hay usuario");
-    
     if (!user) {
-      console.log("🚫 No hay usuario, redirigiendo a login...");
+      console.log("🔐 No hay sesión activa, redirigiendo...");
       window.location.href = "login.html";
     } else {
-      console.log("👤 Usuario encontrado:", user.email);
-      const username = user.displayName || user.email || "Usuario";
-      
-      if (welcomeText) {
-        welcomeText.textContent = `Hola, ${username}`;
-        console.log("✅ Texto de bienvenida actualizado");
+      // Formatear nombre de usuario
+      let displayName = "Usuario";
+      if (user.displayName) {
+        displayName = user.displayName;
+      } else if (user.email) {
+        // Extraer nombre del email (antes del @)
+        displayName = user.email.split('@')[0];
+        // Capitalizar primera letra
+        displayName = displayName.charAt(0).toUpperCase() + displayName.slice(1);
       }
       
-      if (userBar) {
-        userBar.style.display = "block";
-        console.log("✅ Barra de usuario mostrada");
-      } else {
-        console.error("❌ userBar es null!");
-      }
+      // Actualizar interfaz
+      userDisplayName.textContent = displayName;
+      userBar.classList.add("show");
       
-      console.log("🎵 Sintetizador listo para usar");
+      console.log(`✅ Sesión activa: ${displayName}`);
+      console.log(`📧 Email: ${user.email}`);
+      console.log(`✅ Verificado: ${user.emailVerified ? "Sí" : "No"}`);
+      
+      // Opcional: Recordatorio si no está verificado
+      if (!user.emailVerified) {
+        setTimeout(() => {
+          console.log("⚠️ Email no verificado");
+        }, 1000);
+      }
     }
   });
 
-  // Logout
-  if (logoutBtn) {
-    console.log("✅ Botón logout encontrado, añadiendo evento...");
-    logoutBtn.addEventListener("click", async () => {
-      console.log("🔄 Cerrando sesión...");
-      try {
-        await signOut(auth);
-        console.log("✅ Sesión cerrada, redirigiendo...");
+  // Logout con animación
+  logoutBtn.addEventListener("click", async () => {
+    try {
+      // Animación de salida
+      logoutBtn.textContent = "SALIENDO...";
+      logoutBtn.disabled = true;
+      userBar.style.animation = "slideInLeft 0.3s ease-out reverse";
+      
+      await signOut(auth);
+      
+      // Pequeño delay para que se vea la animación
+      setTimeout(() => {
         window.location.href = "login.html";
-      } catch (error) {
-        console.error("❌ Error al cerrar sesión:", error);
-        alert("Error al cerrar sesión: " + error.message);
-      }
-    });
-  } else {
-    console.error("❌ CRÍTICO: No se pudo encontrar el botón de logout");
-  }
+      }, 300);
+      
+    } catch (error) {
+      console.error("❌ Error al cerrar sesión:", error);
+      logoutBtn.textContent = "🚪 SALIR";
+      logoutBtn.disabled = false;
+      alert("Error al cerrar sesión: " + error.message);
+    }
+  });
 
-  console.log("🎯 Script de Firebase cargado completamente");
+  // Añadir animación al cargar
+  window.addEventListener('load', () => {
+    console.log("🎹 MOONWALKER 101 - Cargado");
+  });
 </script>
 
 
