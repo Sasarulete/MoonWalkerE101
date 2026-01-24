@@ -432,8 +432,33 @@
      BARRA DE USUARIO - SOLO UNA VEZ AL FINAL
      ============================================ -->
 <!-- Barra de usuario -->
-<div id="userBar" style="...">
-  <!-- (tus estilos) -->
+<div id="userBar" style="
+  display: block !important;  /* <- FORZAR a mostrar */
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  background: rgba(255, 0, 60, 0.9) !important;  /* <- Color FUERTE */
+  padding: 15px !important;
+  border-radius: 8px;
+  color: white !important;
+  font-family: 'Courier New', monospace;
+  font-size: 16px !important;
+  z-index: 9999 !important;
+  border: 3px solid yellow !important;  /* <- Borde llamativo */
+">
+  <div id="welcomeText" style="margin-bottom: 10px; font-weight: bold;">DEBUG</div>
+  <button id="logoutBtn" style="
+    padding: 10px 20px !important;
+    border: 2px solid white !important;
+    background: black !important;
+    color: white !important;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px !important;
+    font-weight: bold;
+  ">
+    🔓 CERRAR SESIÓN
+  </button>
 </div>
 
 <script type="module">
